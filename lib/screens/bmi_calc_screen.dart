@@ -14,6 +14,7 @@ class _BmiCalcScreenState extends State<BmiCalcScreen> {
   TextEditingController heightController = TextEditingController();
   double result = 0;
   bool isValidated = false;
+
   void validate() {
     if (weightController.text.isNotEmpty && heightController.text.isNotEmpty) {
       isValidated = true;
@@ -23,22 +24,17 @@ class _BmiCalcScreenState extends State<BmiCalcScreen> {
     setState(() {});
   }
 
-  Text index(double result){
-    if(result<18.5){
-      Text("Underweight");
-      return Text("Underweight");
-    }else if(result>=18.5 && result<=24.9){
-      Text("Normal");
-      return Text("Normal");
-    }else if(result>=25 && result<=29.9){
-      Text("Overweight");
-      return Text("Overweight");
-    }else if(result>=30){
-      Text("Obese");
-      return Text("Obese");
-    }else{
-      Text("Invalid");
-      return Text("Invalid");
+  Text index(double result) {
+    if (result < 18.5) {
+      return Text("Underweight", style: TextStyle(fontSize: 24, color: Colors.blue));
+    } else if (result >= 18.5 && result <= 24.9) {
+      return Text("Normal", style: TextStyle(fontSize: 24, color: Colors.green));
+    } else if (result >= 25 && result <= 29.9) {
+      return Text("Overweight", style: TextStyle(fontSize: 24, color: Colors.orange));
+    } else if (result >= 30) {
+      return Text("Obese", style: TextStyle(fontSize: 24, color: Colors.red));
+    } else {
+      return Text("Invalid", style: TextStyle(fontSize: 24, color: Colors.grey));
     }
   }
 
@@ -59,6 +55,7 @@ class _BmiCalcScreenState extends State<BmiCalcScreen> {
                 labelText: "Weight in Kgs",
                 hintText: "Enter your Weight in Kgs",
               ),
+              keyboardType: TextInputType.number,
             ),
             SizedBox(height: 10),
             TextField(
@@ -71,25 +68,30 @@ class _BmiCalcScreenState extends State<BmiCalcScreen> {
                 labelText: "Height in Meters",
                 hintText: "Enter your Height in Meters",
               ),
+              keyboardType: TextInputType.number,
             ),
             SizedBox(height: 10),
             ElevatedButton(
-              onPressed:
-                  isValidated
-                      ? () {
-                        double wt = double.parse(weightController.text);
-                        double ht = double.parse(heightController.text);
+              onPressed: isValidated
+                  ? () {
+                      double wt = double.tryParse(weightController.text) ?? 0;
+                      double ht = double.tryParse(heightController.text) ?? 0;
+                      if (wt > 0 && ht > 0) {
                         result = wt / (ht * ht);
-                        setState(() {});
+                      } else {
+                        result = 0;
                       }
-                      : null,
+                      setState(() {});
+                    }
+                  : null,
               child: Text('Calculate'),
             ),
             SizedBox(height: 20),
             Text(
-              'Result:${result.toStringAsFixed(2)}',
+              'Result: ${result.toStringAsFixed(2)}',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 35),
             ),
+            if (result > 0) index(result),
           ],
         ),
       ),
